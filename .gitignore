@@ -35,8 +35,9 @@ pnpm-debug.log*
 # local database (disposable; recreate with npm run db:reset)
 /data
 
-# generated result fixtures from the webhook harness
+# result and artifact fixtures staged by the webhook harness
 /fixtures/results
+/fixtures/artifacts
 
 # typescript
 *.tsbuildinfo

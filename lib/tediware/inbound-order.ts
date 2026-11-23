@@ -93,7 +93,7 @@ const SKU_QUALIFIERS = ["VN", "VA", "VP", "UK", "UP", "EN", "UA"]
  */
 const BUYER_ITEM_QUALIFIERS = ["PI", "SK", "BP", "IN"]
 
-/** True when a document looks like the X12-shaped 850 rather than a canonical order. */
+/** True when a document looks like X12-shaped 850 JSON rather than a canonical order. */
 export function isTranslated850(document: unknown): document is Rec {
   return (
     isRecord(document) &&
@@ -223,23 +223,23 @@ export function translateInbound850(document: Rec, partner: string): Rec {
 }
 
 /**
- * Normalizes a downloaded inbound document to the canonical order shape.
- * A live document is the X12-shaped 850 and gets translated; a local fixture is
- * already canonical and passes through. Either way the caller still validates
- * with canonicalOrderSchema.
+ * Translates a downloaded inbound document to the canonical order shape. The
+ * caller still validates the result with canonicalOrderSchema.
  *
- * The document itself does not say which trading partner it came from. Newer
- * Tediware builds put the partner key on the result detail (`partner.key`),
- * which the caller passes as `partnerKey`; older builds do not, and the
- * configured partner key stands in.
+ * The document itself does not say which trading partner it came from. Tediware
+ * puts the partner key on the result detail (`partner.key`), which the caller
+ * passes as `partnerKey`; older builds do not, and the configured partner key
+ * stands in.
  */
 export function resolveOrderPayload(
   document: unknown,
-  partnerKey?: string,
+  partnerKey?: string
 ): unknown {
-  if (isTranslated850(document)) {
-    const partner = partnerKey?.trim() || getPartnerKey()
-    return translateInbound850(document, partner.toLowerCase())
+  if (!isTranslated850(document)) {
+    throw new Error(
+      "Inbound document is not X12-shaped 850 JSON (no heading/detail sections)."
+    )
   }
-  return document
+  const partner = partnerKey?.trim() || getPartnerKey()
+  return translateInbound850(document, partner.toLowerCase())
 }

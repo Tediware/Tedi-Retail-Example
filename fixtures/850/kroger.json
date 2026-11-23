@@ -1,0 +1,132 @@
+{
+  "heading": {
+    "transaction_set_header_ST": {
+      "transaction_set_identifier_code_01": "850",
+      "transaction_set_control_number_02": "0040"
+    },
+    "beginning_segment_for_purchase_order_BEG": {
+      "transaction_set_purpose_code_01": "00",
+      "purchase_order_type_code_02": "NE",
+      "purchase_order_number_03": "100000910001",
+      "date_05": "20260706"
+    },
+    "administrative_communications_contact_PER": {
+      "contact_function_code_01": "BD",
+      "name_02": "EXAMPLE BUYER"
+    },
+    "fob_related_instructions_FOB": {
+      "shipment_method_of_payment_01": "PP"
+    },
+    "date_time_reference_DTM": [
+      { "date_time_qualifier_01": "064", "date_02": "20260714" },
+      { "date_time_qualifier_01": "063", "date_02": "20260714" }
+    ],
+    "carrier_details_routing_sequence_transit_time_TD5": {
+      "transportation_method_type_code_04": "T"
+    },
+    "name_N1_loop": [
+      {
+        "name_N1": {
+          "entity_identifier_code_01": "ST",
+          "name_02": "Example Fresh Center",
+          "identification_code_qualifier_03": "9",
+          "identification_code_04": "0812345670001"
+        },
+        "address_information_N3": {
+          "address_information_01": "8900 Distribution Pkwy"
+        },
+        "geographic_location_N4": {
+          "city_name_01": "Las Vegas",
+          "state_or_province_code_02": "NV",
+          "postal_code_03": "891651838",
+          "country_code_04": "US"
+        }
+      },
+      {
+        "name_N1": {
+          "entity_identifier_code_01": "BT",
+          "identification_code_qualifier_03": "9",
+          "identification_code_04": "0812345670000"
+        },
+        "address_information_N3": {
+          "address_information_01": "ACCOUNTS PAYABLE",
+          "address_information_02": "P.O. BOX 100000"
+        },
+        "geographic_location_N4": {
+          "city_name_01": "Nashville",
+          "state_or_province_code_02": "TN",
+          "postal_code_03": "37230-0000",
+          "country_code_04": "US"
+        }
+      },
+      {
+        "name_N1": {
+          "entity_identifier_code_01": "VN",
+          "name_02": "Example Pet Supply Co",
+          "identification_code_qualifier_03": "92",
+          "identification_code_04": "1624490"
+        }
+      }
+    ]
+  },
+  "detail": {
+    "baseline_item_data_PO1_loop": [
+      {
+        "baseline_item_data_PO1": {
+          "quantity_ordered_02": 120,
+          "unit_or_basis_for_measurement_code_03": "CA",
+          "unit_price_04": 27.92,
+          "product_service_id_qualifier_06": "UK",
+          "product_service_id_07": "10099999000013",
+          "product_service_id_qualifier_08": "PI",
+          "product_service_id_09": "100559554"
+        },
+        "product_item_description_PID_loop": [
+          {
+            "product_item_description_PID": {
+              "item_description_type_01": "F",
+              "description_05": "DOG TREATS BEEF 6 OZ"
+            }
+          }
+        ],
+        "item_physical_details_PO4": {
+          "pack_01": 8
+        }
+      },
+      {
+        "baseline_item_data_PO1": {
+          "quantity_ordered_02": 156,
+          "unit_or_basis_for_measurement_code_03": "CA",
+          "unit_price_04": 26.32,
+          "product_service_id_qualifier_06": "UK",
+          "product_service_id_07": "10099999000020",
+          "product_service_id_qualifier_08": "PI",
+          "product_service_id_09": "401063014"
+        },
+        "product_item_description_PID_loop": [
+          {
+            "product_item_description_PID": {
+              "item_description_type_01": "F",
+              "description_05": "CAT TREATS SALMON 3 OZ"
+            }
+          }
+        ],
+        "item_physical_details_PO4": {
+          "pack_01": 4
+        }
+      }
+    ]
+  },
+  "summary": {
+    "transaction_totals_CTT_loop": {
+      "transaction_totals_CTT": {
+        "number_of_line_items_01": 2,
+        "hash_total_02": 276
+      }
+    },
+    "transaction_set_trailer_SE": {
+      "number_of_included_segments_01": 25,
+      "transaction_set_control_number_02": "0040"
+    }
+  }
+}

@@ -7,6 +7,7 @@ import { ingestOrder } from "@/lib/ingest";
 import { canonicalOrderSchema } from "@/lib/schemas";
 import {
   fetchInboundDocument,
+  mappingFailure,
   readWebhook,
   resolveOrderPayload,
 } from "@/lib/tediware";
@@ -67,8 +68,29 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   try {
     const { result, document } = await fetchInboundDocument(resultExtid);
+
+    // A failed inbound mapping still delivers, but the document is not the
+    // canonical 850 shape. Keep it for review and acknowledge: a retry would
+    // deliver the same document. The fix is in Tediware (correct the mapping,
+    // then run the EDI through the inbound flow again), which produces a new
+    // result and a new webhook.
+    const mappingError = mappingFailure(result);
+    if (mappingError) {
+      console.error(`[webhook] result ${resultExtid}: ${mappingError}`);
+      db.update(schema.receivedDocuments)
+        .set({
+          status: "failed",
+          rawFetchedPayload: JSON.stringify(document, null, 2),
+          error: mappingError,
+        })
+        .where(eq(schema.receivedDocuments.id, documentId))
+        .run();
+      revalidatePath("/activity");
+      return json(200, { status: "mapping_failed", error: mappingError });
+    }
+
     const canonical = canonicalOrderSchema.parse(
-      resolveOrderPayload(document, result?.detail?.partner?.key),
+      resolveOrderPayload(document, result.detail?.partner?.key),
     );
     const { orderId } = ingestOrder(canonical);
 

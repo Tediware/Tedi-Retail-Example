@@ -29,6 +29,7 @@ export {
   fetchArtifactText,
   fetchInboundDocument,
   fetchResult,
+  mappingFailure,
   type ResultArtifact,
   type ResultResponse,
 } from "./results";

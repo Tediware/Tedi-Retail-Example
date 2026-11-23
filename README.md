@@ -18,8 +18,9 @@ loop is:
 - Invoice: the user invoices a shipped order; the app POSTs a canonical invoice,
   and Tediware renders the 810.
 
-See `SCHEMAS.md` for the canonical shapes and `AGENTS.md` for architecture and
-conventions.
+See `INTEGRATION.md` for the document flow and how to set up the Tediware side
+for a retailer, `SCHEMAS.md` for the canonical shapes, and `AGENTS.md` for
+architecture and conventions.
 
 ## Quick start
 
@@ -75,14 +76,19 @@ Everything through the ship/invoice loop works with no configuration:
   `TEDIWARE_WEBHOOK_SECRET` to any value in `.env.local`, restart, then:
 
 ```bash
-npm run webhook:send                 # creates order PET-900001
-npm run webhook:send                 # same id again: acknowledged as duplicate
-npm run webhook:send -- 900002       # a different id: a new order
+npm run webhook:send                 # Petco 850: creates order PET-900001
+npm run webhook:send                 # same again: acknowledged as duplicate
+npm run webhook:send -- kroger       # Kroger 850: creates order 100000910001
+npm run webhook:send -- petco 2      # another Petco order: PET-900001-2
 ```
 
-The harness writes a result fixture under `fixtures/results/` and POSTs a signed
-webhook; the app verifies the signature, records the delivery, reads the fixture
-in place of a live result fetch, and creates the order.
+The 850s are committed under `fixtures/850/`, one per retailer, in the
+X12-shaped JSON Tediware delivers. The harness stages them the way Tediware
+would (result metadata under `fixtures/results/`, the document under
+`fixtures/artifacts/`) and POSTs a signed webhook. The app verifies the
+signature, records the delivery, reads the fixtures in place of a live result
+fetch, translates the 850, and creates the order. Both retailers go through the
+same code.
 
 ## Running against a live Tediware
 
@@ -120,6 +126,8 @@ lib/
   schemas/                     Canonical order/shipment/invoice (zod + types)
   tediware/                    The only code that touches Tediware (SDK draft)
   queries.ts, ingest.ts        Server-side data access and order ingestion
+fixtures/850/                  Petco and Kroger 850s as Tediware delivers them
+test/                          Translator, signature, packing, and fetch tests
 db/
   schema.ts, migrate.ts, seed.ts
 ```
@@ -132,6 +140,7 @@ db/
 | `npm run build`        | Production build (forces `NODE_ENV=production`). |
 | `npm run start`        | Serve the production build.                      |
 | `npm run typecheck`    | `tsc --noEmit`.                                  |
+| `npm test`             | Run the tests in `test/`.                        |
 | `npm run lint`         | ESLint.                                          |
 | `npm run format`       | Prettier over `.ts`/`.tsx`.                      |
 | `npm run db:generate`  | Generate a migration after editing the schema.   |

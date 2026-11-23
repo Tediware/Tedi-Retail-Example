@@ -1,0 +1,112 @@
+{
+  "heading": {
+    "transaction_set_header_ST": {
+      "transaction_set_identifier_code_01": "850",
+      "transaction_set_control_number_02": "0001"
+    },
+    "beginning_segment_for_purchase_order_BEG": {
+      "transaction_set_purpose_code_01": "00",
+      "purchase_order_type_code_02": "SA",
+      "purchase_order_number_03": "PET-900001",
+      "date_05": "20260706"
+    },
+    "currency_CUR": {
+      "entity_identifier_code_01": "BY",
+      "currency_code_02": "USD"
+    },
+    "reference_identification_REF": {
+      "reference_identification_qualifier_01": "IA",
+      "reference_identification_02": "2781"
+    },
+    "date_time_reference_DTM": [
+      { "date_time_qualifier_01": "118", "date_02": "20260716" },
+      { "date_time_qualifier_01": "106", "date_02": "20260720" }
+    ],
+    "name_N1_loop": [
+      {
+        "name_N1": {
+          "entity_identifier_code_01": "ST",
+          "name_02": "Petco Distribution Center 21",
+          "identification_code_qualifier_03": "92",
+          "identification_code_04": "1221"
+        },
+        "address_information_N3": {
+          "address_information_01": "3300 Fulfillment Rd"
+        },
+        "geographic_location_N4": {
+          "city_name_01": "Columbus",
+          "state_or_province_code_02": "OH",
+          "postal_code_03": "43219",
+          "country_code_04": "US"
+        }
+      },
+      {
+        "name_N1": {
+          "entity_identifier_code_01": "VN",
+          "name_02": "Example Pet Supply Co",
+          "identification_code_qualifier_03": "92",
+          "identification_code_04": "2781"
+        }
+      }
+    ]
+  },
+  "detail": {
+    "baseline_item_data_PO1_loop": [
+      {
+        "baseline_item_data_PO1": {
+          "assigned_identification_01": "1",
+          "quantity_ordered_02": 40,
+          "unit_or_basis_for_measurement_code_03": "EA",
+          "unit_price_04": 19.5,
+          "product_service_id_qualifier_06": "SK",
+          "product_service_id_07": "2153388",
+          "product_service_id_qualifier_08": "VN",
+          "product_service_id_09": "LB-3300"
+        },
+        "product_item_description_PID_loop": [
+          {
+            "product_item_description_PID": {
+              "item_description_type_01": "F",
+              "description_05": "Litter box, hooded, jumbo"
+            }
+          }
+        ],
+        "item_physical_details_PO4": {
+          "pack_01": 4
+        }
+      },
+      {
+        "baseline_item_data_PO1": {
+          "assigned_identification_01": "2",
+          "quantity_ordered_02": 100,
+          "unit_or_basis_for_measurement_code_03": "EA",
+          "unit_price_04": 14.25,
+          "product_service_id_qualifier_06": "SK",
+          "product_service_id_07": "2153390",
+          "product_service_id_qualifier_08": "VN",
+          "product_service_id_09": "TL-0090"
+        },
+        "product_item_description_PID_loop": [
+          {
+            "product_item_description_PID": {
+              "item_description_type_01": "F",
+              "description_05": "Cat litter, clumping, 40 lb"
+            }
+          }
+        ],
+        "item_physical_details_PO4": {
+          "pack_01": 1
+        }
+      }
+    ]
+  },
+  "summary": {
+    "transaction_totals_CTT_loop": {
+      "transaction_totals_CTT": { "number_of_line_items_01": 2 }
+    },
+    "transaction_set_trailer_SE": {
+      "number_of_included_segments_01": 19,
+      "transaction_set_control_number_02": "0001"
+    }
+  }
+}

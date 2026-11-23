@@ -21,11 +21,12 @@ npm run build          # production build
 npm run db:migrate     # apply migrations (creates data/tedi.db)
 npm run db:seed        # seed fake Petco orders
 npm run db:reset       # rm data/tedi.db + migrate + seed (normal reset path)
-npm run webhook:send   # sign and POST a fixture webhook locally (needs TEDIWARE_WEBHOOK_SECRET set and dev server running); pass an id: npm run webhook:send -- 900002
+npm test               # node:test via tsx over test/*.test.ts
+npm run webhook:send   # stage a fixtures/850 document and POST a signed webhook locally (needs TEDIWARE_WEBHOOK_SECRET set and dev server running): npm run webhook:send -- kroger, -- petco 2
 npm run db:generate    # drizzle-kit generate (after editing db/schema.ts)
 ```
 
-There is no test suite. Verification is typecheck + lint + exercising the flow (seeded orders, `webhook:send`, ship/invoice in the UI).
+Verification is typecheck + lint + `npm test` + exercising the flow (seeded orders, `webhook:send`, ship/invoice in the UI). The tests cover the 850 translator against every fixture in `fixtures/850/`, webhook signatures, the shipment packing rules, and the local fetch path. Tests import modules directly, so code under `lib/tediware/` and `lib/schemas/` must not import `server-only` or anything Next-specific.
 
 Requires Node 20.18+ (`.nvmrc` pins the version; `nvm use`).
 
@@ -46,8 +47,8 @@ Route handlers and server actions call it; nothing else fetches Tediware URLs. I
 - `env.ts`: config is validated **per capability**, not all-or-nothing. The app runs fully local with nothing configured: signature verification needs only `TEDIWARE_WEBHOOK_SECRET`; result fetch needs `TEDIWARE_BASE_URL` + `TEDIWARE_API_KEY`; outbound submission also needs `TEDIWARE_PARTNER_KEY`. Each getter throws listing exactly what is missing.
 - `webhook.ts`: `readWebhook(request, role)` logs the attempt, verifies the signature with that role's secret, and parses the notification. Every webhook route starts here. Outbound and error roles read `TEDIWARE_OUTBOUND_WEBHOOK_SECRET` / `TEDIWARE_ERROR_WEBHOOK_SECRET`, falling back to `TEDIWARE_WEBHOOK_SECRET`.
 - `signature.ts`: HMAC-SHA256 over `"{timestamp}.{rawBody}"` from the `X-Webhook-Signature: t=...,v1=...` header, constant-time compare, timestamp tolerance window.
-- `results.ts`: fetches a document after webhook notification: `GET /platform/results/:id` for metadata, then downloads the `usage: "output"` JSON artifact via `GET /platform/artifacts/:id`. When unconfigured, reads `fixtures/results/<id>.json` instead, so the whole inbound path runs locally.
-- `inbound-order.ts`: translates the delivered X12-shaped 850 JSON into the canonical order (`resolveOrderPayload`); canonical-shaped fixtures pass through untouched. Looks segments/elements up by stable suffix (`_BEG`, `_03`) and selects parties/ids by qualifier code.
+- `results.ts`: fetches a document after webhook notification: `GET /platform/results/:id` for metadata, then downloads the `usage: "output"` JSON artifact via `GET /platform/artifacts/:id`. When unconfigured, both steps read fixtures instead (`fixtures/results/<id>.json` for metadata, `fixtures/artifacts/<id>.json` for the body), so the local path takes the same steps as the live one. `mappingFailure` reports a result whose inbound mapping failed (`detail.mappingFailed`).
+- `inbound-order.ts`: translates the delivered X12-shaped 850 JSON into the canonical order (`resolveOrderPayload`); anything else is rejected. Looks segments/elements up by stable suffix (`_BEG`, `_03`) and selects parties/ids by qualifier code.
 - `submit.ts`: POSTs 856/810. When unconfigured, returns a stubbed `accepted`. A validation rejection is a normal outcome returned as `{outcome: "rejected"}`, not thrown.
 - `client.ts`: base URL, `Authorization: Key` header, 429 `Retry-After` handling, error normalization.
 
@@ -55,7 +56,9 @@ Response shapes not yet confirmed against a live Tediware are marked with `// CO
 
 ### Inbound flow (app/api/webhooks/tediware/route.ts)
 
-Webhooks notify only; the body is fetched separately. The handler: verify signature against **raw body bytes** before parsing -> insert into `received_documents` with `onConflictDoNothing` on `result_extid` (a replayed processed delivery is acknowledged 200 without reprocessing; a failed one is retried) -> `fetchInboundDocument` -> `resolveOrderPayload` -> `canonicalOrderSchema.parse` -> `ingestOrder` (itself idempotent on partner + poNumber). Failures return 500 so Tediware retries.
+Webhooks notify only; the body is fetched separately. The handler: verify signature against **raw body bytes** before parsing -> insert into `received_documents` with `onConflictDoNothing` on `result_extid` (a replayed processed delivery is acknowledged 200 without reprocessing; a failed one is retried) -> `fetchInboundDocument` -> `mappingFailure` check -> `resolveOrderPayload` -> `canonicalOrderSchema.parse` -> `ingestOrder` (itself idempotent on partner + poNumber). Failures return 500 so Tediware retries, except a flagged mapping failure: a retry would deliver the same document, so it is recorded as failed (with the payload) and acknowledged 200.
+
+Adding a retailer must not need a code change here. If a new retailer's 850 needs the translator's qualifier lists widened, add generic X12 codes only, and add the retailer's 850 to `fixtures/850/` with a test. `INTEGRATION.md` covers the Tediware-side setup.
 
 ### Outbound flow (app/orders/[id]/actions.ts)
 
